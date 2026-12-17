@@ -60,10 +60,10 @@ public class TaskController {
         return new ApiResponse("Task with that id not found");
     }
 
-    @GetMapping("/get/{id}")
-    public Task getTaskById(@PathVariable String id) {
+    @GetMapping("/get/{title}")
+    public Task getTaskByTitle(@PathVariable String title) {
         for (Task task : tasks) {
-            if (task.getId().equals(id)) {
+            if (task.getTitle().equalsIgnoreCase(title)) {
                 return task;
             }
         }
