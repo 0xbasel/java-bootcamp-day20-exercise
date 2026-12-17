@@ -24,74 +24,63 @@ public class CustomerController {
         return new ApiResponse("Customer added successfully");
     }
 
-    @PutMapping("/update/{index}")
-    public ApiResponse updateCustomer(@PathVariable int index, @RequestBody Customer customer) {
-        if (customers.isEmpty()) {
-            return new ApiResponse("Customers list is empty");
+    @PutMapping("/update/{id}")
+    public ApiResponse updateCustomer(@PathVariable String id, @RequestBody Customer customer) {
+        for (int i = 0; i < customers.size(); i++) {
+            if (customers.get(i).getId().equals(id)) {
+                customers.set(i, customer);
+                return new ApiResponse("Customer updated successfully");
+            }
         }
 
-        if (index < 0 || index > customers.size() - 1) {
-            return new ApiResponse("Index must be between 0 and " + (customers.size() - 1));
-        }
-
-        customers.set(index, customer);
-        return new ApiResponse("Customer updated successfully");
+        return new ApiResponse("Customer with that id not found");
     }
 
-    @DeleteMapping("/delete/{index}")
-    public ApiResponse deleteCustomer(@PathVariable int index) {
-        if (customers.isEmpty()) {
-            return new ApiResponse("Customers list is empty");
+    @DeleteMapping("/delete/{id}")
+    public ApiResponse deleteCustomer(@PathVariable String id) {
+        for (int i = 0; i < customers.size(); i++) {
+            if (customers.get(i).getId().equals(id)) {
+                customers.remove(i);
+                return new ApiResponse("Customer deleted successfully");
+            }
         }
 
-        if (index < 0 || index > customers.size() - 1) {
-            return new ApiResponse("Index must be between 0 and " + (customers.size() - 1));
-        }
-
-        customers.remove(index);
-        return new ApiResponse("Customer deleted successfully");
+        return new ApiResponse("Customer with that id not found");
     }
 
-    @PutMapping("/deposit/{index}/{money}")
-    public ApiResponse depositMoney(@PathVariable int index, @PathVariable double money) {
-        if (customers.isEmpty()) {
-            return new ApiResponse("Customers list is empty");
-        }
-
-        if (index < 0 || index > customers.size() - 1) {
-            return new ApiResponse("Index must be between 0 and " + (customers.size() - 1));
-        }
-
+    @PutMapping("/deposit/{id}/{money}")
+    public ApiResponse depositMoney(@PathVariable String id, @PathVariable double money) {
         if (money <= 0) {
             return new ApiResponse("Deposit money should be above 0");
         }
 
-        Customer customer = customers.get(index);
-        customer.setBalance(customer.getBalance() + money);
-        return new ApiResponse("Deposited " + money + " successfully");
+        for (Customer customer : customers) {
+            if (customer.getId().equals(id)) {
+                customer.setBalance(customer.getBalance() + money);
+                return new ApiResponse("Deposited " + money + " successfully");
+            }
+        }
+
+        return new ApiResponse("Customer with that id not found");
     }
 
-    @PutMapping("/withdraw/{index}/{money}")
-    public ApiResponse withdrawMoney(@PathVariable int index, @PathVariable double money) {
-        if (customers.isEmpty()) {
-            return new ApiResponse("Customers list is empty");
-        }
-
-        if (index < 0 || index > customers.size() - 1) {
-            return new ApiResponse("Index must be between 0 and " + (customers.size() - 1));
-        }
-
+    @PutMapping("/withdraw/{id}/{money}")
+    public ApiResponse withdrawMoney(@PathVariable String id, @PathVariable double money) {
         if (money <= 0) {
             return new ApiResponse("Withdrawal money should be above 0");
         }
 
-        Customer customer = customers.get(index);
+        for (Customer customer : customers) {
+            if (customer.getId().equals(id)) {
+                if (money > customer.getBalance()) {
+                    return new ApiResponse("Insufficient funds");
+                }
 
-        if (money > customer.getBalance()) {
-            return new ApiResponse("Insufficient funds");
+                customer.setBalance(customer.getBalance() - money);
+                return new ApiResponse("Withdrew " + money + " successfully");
+            }
         }
 
-        customer.setBalance(customer.getBalance() - money);
-        return new ApiResponse("Withdrew " + money + " successfully");
+        return new ApiResponse("Customer with that id not found");
     }
 }
