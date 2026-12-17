@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/bank")
+@RequestMapping("/api/v1/customer")
 public class CustomerController {
 
     private final List<Customer> customers = new ArrayList<>();
