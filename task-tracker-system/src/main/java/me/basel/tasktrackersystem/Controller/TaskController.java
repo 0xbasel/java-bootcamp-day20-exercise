@@ -13,67 +13,61 @@ public class TaskController {
 
     private final List<Task> tasks = new ArrayList<>();
 
+    @GetMapping("/get")
+    public List<Task> getAllTasks() {
+        return tasks;
+    }
+
     @PostMapping("/add")
     public ApiResponse addTask(@RequestBody Task task) {
         tasks.add(task);
         return new ApiResponse("Task added successfully");
     }
 
-    @GetMapping("/get")
-    public List<Task> getAllTasks() {
-        return tasks;
+    @PutMapping("/update/{id}")
+    public ApiResponse updateTask(@PathVariable String id, @RequestBody Task task) {
+        for (int i = 0; i < tasks.size(); i++) {
+            if (tasks.get(i).getId().equals(id)) {
+                tasks.set(i, task);
+                return new ApiResponse("Task updated successfully");
+            }
+        }
+
+        return new ApiResponse("Task with that id not found");
     }
 
-    @PutMapping("/update/{index}")
-    public ApiResponse updateTask(@PathVariable int index, @RequestBody Task task) {
-        if (tasks.isEmpty()) {
-            return new ApiResponse("Task list is empty");
+    @DeleteMapping("/delete/{id}")
+    public ApiResponse deleteTask(@PathVariable String id) {
+        for (int i = 0; i < tasks.size(); i++) {
+            if (tasks.get(i).getId().equals(id)) {
+                tasks.remove(i);
+                return new ApiResponse("Task deleted successfully");
+            }
         }
 
-        if (index < 0 || index > tasks.size() - 1) {
-            return new ApiResponse("Index must be between 0 and " + (tasks.size() - 1));
-        }
-
-        tasks.set(index, task);
-        return new ApiResponse("Task updated successfully");
+        return new ApiResponse("Task with that id not found");
     }
 
-    @DeleteMapping("/delete/{index}")
-    public ApiResponse deleteTask(@PathVariable int index) {
-        if (tasks.isEmpty()) {
-            return new ApiResponse("Task list is empty");
-        }
-
-        if (index < 0 || index > tasks.size() - 1) {
-            return new ApiResponse("Index must be between 0 and " + (tasks.size() - 1));
-        }
-
-        tasks.remove(index);
-        return new ApiResponse("Task deleted successfully");
-    }
-
-    @PutMapping("/change-status/{index}/{status}")
-    public ApiResponse changeStatus(@PathVariable int index, @PathVariable boolean status) {
-        if (tasks.isEmpty()) {
-            return new ApiResponse("Task list is empty");
-        }
-
-        if (index < 0 || index > tasks.size() - 1) {
-            return new ApiResponse("Index must be between 0 and " + (tasks.size() - 1));
-        }
-
-        Task task = tasks.get(index);
-        task.setStatus(status);
-        return new ApiResponse("Task status changed successfully");
-    }
-
-    @GetMapping("/get/{title}")
-    public Task getTaskByTitle(@PathVariable String title) {
+    @PutMapping("/change-status/{id}/{status}")
+    public ApiResponse changeStatus(@PathVariable String id, @PathVariable boolean status) {
         for (Task task : tasks) {
-            if (task.getTitle().equalsIgnoreCase(title)) {
+            if (task.getId().equals(id)) {
+                task.setStatus(status);
+                return new ApiResponse("Task status changed successfully");
+            }
+        }
+
+        return new ApiResponse("Task with that id not found");
+    }
+
+    @GetMapping("/get/{id}")
+    public Task getTaskById(@PathVariable String id) {
+        for (Task task : tasks) {
+            if (task.getId().equals(id)) {
                 return task;
             }
         }
+
         return null;
     }
 }
